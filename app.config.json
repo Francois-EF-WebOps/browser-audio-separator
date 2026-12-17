@@ -1,0 +1,72 @@
+{
+  "appId": "audio-split",
+  "product": {
+    "name": "Audio Split",
+    "shortName": "Audio Split",
+    "tagline": "Separate vocals from instrumental.",
+    "description": "Split one audio file into two outputs: vocals and instrumental.",
+    "function": {
+      "id": "audio.vocals-instrumental-separation",
+      "label": "Separate vocals and instrumental",
+      "inputCount": 1,
+      "outputCount": 2,
+      "outputs": [
+        { "id": "vocals", "label": "Vocals", "fileSuffix": "vocals" },
+        { "id": "instrumental", "label": "Instrumental", "fileSuffix": "instrumental" }
+      ]
+    }
+  },
+  "brand": {
+    "wordmark": "Audio Split",
+    "logo": null,
+    "icon": null,
+    "typography": {
+      "family": "system-ui, sans-serif",
+      "headingWeight": 750,
+      "bodyWeight": 400
+    },
+    "colors": {
+      "background": "#10151d",
+      "surface": "#171f2a",
+      "surfaceRaised": "#111923",
+      "text": "#f3f6fa",
+      "muted": "#9aa9ba",
+      "border": "#2b3746",
+      "accent": "#a9f0d1",
+      "focus": "#a9f0d1",
+      "danger": "#f28b82",
+      "success": "#8bd5ad"
+    },
+    "appearance": {
+      "defaultTheme": "dark",
+      "allowSystemTheme": true
+    }
+  },
+  "input": {
+    "kind": "audio-file",
+    "formats": ["mp3", "wav", "m4a", "flac", "ogg"],
+    "maxBytes": 104857600,
+    "maxFiles": 1
+  },
+  "processing": {
+    "requiredMode": "on-device",
+    "sourceAudioUploadAllowed": false,
+    "modelDownloadMayUseNetwork": true,
+    "engine": null,
+    "engineStatus": "not-integrated"
+  },
+  "outputs": {
+    "count": 2,
+    "formats": ["wav"],
+    "preserveDuration": true,
+    "preserveSynchronization": true
+  },
+  "platforms": {
+    "primary": "android-chrome",
+    "supported": ["android-chrome", "desktop-modern-browsers"]
+  },
+  "release": {
+    "status": "foundation-in-progress",
+    "version": "0.1.0"
+  }
+}

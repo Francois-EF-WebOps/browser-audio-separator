@@ -1,3 +1,19 @@
-const input=document.querySelector('#audio-file');const zone=document.querySelector('#dropzone');const panel=document.querySelector('#file-panel');const preview=document.querySelector('#preview');const nameEl=document.querySelector('#file-name');const sizeEl=document.querySelector('#file-size');let objectUrl=null;
-function loadFile(file){if(!file)return;if(!file.type.startsWith('audio/')&&!/\.(mp3|wav|m4a|flac|ogg)$/i.test(file.name)){alert('Please choose an audio file.');return}if(file.size>100*1024*1024){alert('For this mobile preview, choose a file smaller than 100 MB.');return}if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=URL.createObjectURL(file);preview.src=objectUrl;nameEl.textContent=file.name;sizeEl.textContent=(file.size/1048576).toFixed(1)+' MB';panel.hidden=false}
-input.addEventListener('change',()=>loadFile(input.files?.[0]));for(const event of ['dragenter','dragover'])zone.addEventListener(event,e=>{e.preventDefault();zone.classList.add('over')});for(const event of ['dragleave','drop'])zone.addEventListener(event,e=>{e.preventDefault();zone.classList.remove('over')});zone.addEventListener('drop',e=>loadFile(e.dataTransfer?.files?.[0]));document.querySelector('#clear-file').addEventListener('click',()=>{preview.pause();preview.removeAttribute('src');preview.load();if(objectUrl)URL.revokeObjectURL(objectUrl);objectUrl=null;panel.hidden=true;input.value=''});
+import { loadAppConfig, applyAppConfig } from "./core/app-config.js";
+import { mountAudioSplit } from "./features/audio-split/feature.js";
+
+async function startApplication() {
+  const status = document.querySelector("#app-status");
+
+  try {
+    const config = await loadAppConfig();
+    applyAppConfig(config);
+    mountAudioSplit(config);
+  } catch (error) {
+    if (status) {
+      status.textContent = `The application could not start: ${error.message}`;
+    }
+    document.querySelector("#separate-button")?.setAttribute("disabled", "");
+  }
+}
+
+startApplication();

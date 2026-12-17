@@ -1,34 +1,52 @@
-# Browser Audio Separator
+# Audio Split
 
-A browser-first audio separation tool. Audio files should be processed locally on the visitor's device; this project must not upload user audio to a third-party separation API.
+A single-purpose, browser-first application that will separate one audio file into exactly two outputs: vocals and instrumental. The intended processing mode is on-device; source audio must not be uploaded to a third-party separation API.
 
 ## Current status
 
-- [x] Public repository created
-- [x] Confirmed the selected upstream project and inspected its current source
-- [ ] Integrate a verified client-side inference engine
-- [ ] Verify model-weight and training-data licensing for commercial use
-- [ ] Test on Android Chrome (memory, processing time, downloads)
-- [ ] Deploy with GitHub Pages
-- [ ] Validate demand before adding monetization
+- [x] Existing repository retained; no replacement repository created
+- [x] Reusable single-purpose app foundation documented
+- [x] Audio Split product identity and brand tokens moved into `app.config.json`
+- [x] Generic local audio-file picker isolated from the feature layer
+- [x] Audio Split interface bootstrapped from product configuration
+- [ ] Integrate and verify a client-side inference engine
+- [ ] Verify exact model-weight, dataset and redistribution licences
+- [ ] Test separation quality, duration/synchronization and output integrity
+- [ ] Test Android Chrome (memory, processing time, model caching and downloads)
+- [ ] Add installable/offline PWA support after runtime requirements are known
+- [ ] Deploy and validate real user demand before monetisation
 
-## Important upstream finding
+## Product boundary
 
-The current `joverval/sdemux` application source uses a remote API at `https://sdemux.joverval.cl/api`. It is **not** safe to copy that current application as a zero-cost, client-only implementation. Its repository also contains a browser-side Demucs loader, which needs separate integration and testing.
+1. One audio input.
+2. Exactly two outputs: vocals and instrumental.
+3. No additional stems, trimming, editing, format conversion, media downloading, account system or multi-tool launcher.
+4. The interface must never claim separation succeeded until both output files have been generated and validated.
 
-Upstream reference: https://github.com/joverval/sdemux
+## Reusable app foundation
 
-## Product constraints
+- [App foundation contract](docs/APP_FOUNDATION.md) — brand configuration, shared shell, file boundaries, execution adapter and replication rules.
+- [Engine and user-problem audit](docs/ENGINE_AUDIT.md) — candidate implementations, model licensing blockers, Android/browser evidence and community complaints.
+- [`app.config.json`](app.config.json) — Audio Split's current product identity, brand tokens, single function, input/output contract and platform target.
 
-1. Static hosting; no paid backend.
-2. Audio remains on-device; no upload endpoint.
-3. Model is downloaded on demand and cached locally where possible.
-4. Clear limits and memory warnings for mobile devices.
-5. No claim of commercial readiness until model and dataset rights are checked.
-6. Never display a successful result unless real inference completed.
+The foundation is intended to be replicated into independent single-purpose applications. It is not a plan to put multiple unrelated tools inside Audio Split. A separate foundation repository is deliberately deferred until this implementation proves reusable.
 
-## Development
+## Privacy and runtime constraints
 
-The initial page is a static upload and preview shell. Separation must remain unavailable until the client-side model integration is complete and tested.
+- Static hosting; no paid backend assumed.
+- Source audio remains on-device. The future model may be downloaded from a public model host, but audio itself must not be transmitted.
+- Model download size and cache behaviour must be disclosed.
+- Clear mobile memory and processing limits.
+- No analytics, tracking scripts, external audio APIs, or server-side processing by default.
+- Code licences and model-weight licences must be checked separately.
+- No claim of commercial readiness until model and dataset rights are verified.
 
-No analytics, tracking scripts, external audio APIs, or server-side processing are included.
+## Current implementation
+
+The app can select, validate and preview a local audio file. The engine is not integrated; the separation action remains disabled. The current local file-picker and preview are not proof that the separation pipeline works.
+
+## Upstream investigation
+
+The current `joverval/sdemux` README describes fully client-side ONNX Runtime Web inference. An earlier remote-API warning in this project's notes is not verified against the current upstream source and is superseded by the source inspection task in the [engine audit](docs/ENGINE_AUDIT.md).
+
+No candidate engine has been adopted. Model weights, dataset rights and redistribution terms remain separate from application-code licences.

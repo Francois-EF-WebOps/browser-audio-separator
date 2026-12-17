@@ -4,36 +4,66 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#10151d">
-  <meta name="description" content="Separate vocals and instruments from audio in your browser. Audio stays on your device.">
-  <title>StemLab — Browser Audio Separator</title>
+  <meta name="description" content="Separate vocals from instrumental audio.">
+  <title>Audio Split</title>
   <link rel="stylesheet" href="./styles.css">
   <script type="module" src="./src/main.js"></script>
 </head>
 <body>
   <main class="shell">
-    <header class="topbar"><a class="brand" href="./">StemLab</a><span class="privacy">LOCAL-FIRST AUDIO TOOL</span></header>
+    <header class="topbar">
+      <a class="brand" href="./" data-app-name>Audio Split</a>
+      <span class="privacy">SINGLE-PURPOSE AUDIO TOOL</span>
+    </header>
+
     <section class="hero">
       <p class="eyebrow">AUDIO SEPARATION</p>
-      <h1>Give every track<br><span>its own space.</span></h1>
-      <p class="intro">Prepare an audio file for vocal and instrument separation. Processing is designed to run on your device — your audio is not sent to a server.</p>
+      <h1 data-app-tagline>Separate vocals from instrumental.</h1>
+      <p class="intro" data-app-description>Split one audio file into two outputs: vocals and instrumental.</p>
     </section>
+
     <section class="workspace" aria-labelledby="upload-title">
-      <div class="section-head"><div><p class="eyebrow">STEP 01</p><h2 id="upload-title">Choose your audio</h2></div><span class="format">MP3 · WAV · M4A · FLAC</span></div>
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">ONE INPUT · TWO OUTPUTS</p>
+          <h2 id="upload-title">Choose your audio</h2>
+        </div>
+        <span class="format" data-input-formats>MP3 · WAV · M4A · FLAC · OGG</span>
+      </div>
+
       <label class="dropzone" id="dropzone" for="audio-file">
         <span class="upload-icon" aria-hidden="true">↑</span>
-        <strong>Choose an audio file</strong>
+        <strong>Choose one audio file</strong>
         <span>or drop it here</span>
-        <input id="audio-file" type="file" accept="audio/*,.mp3,.wav,.m4a,.flac,.ogg">
+        <input id="audio-file" type="file" accept=".mp3,.wav,.m4a,.flac,.ogg">
       </label>
+
       <div id="file-panel" class="file-panel" hidden>
-        <div class="file-meta"><strong id="file-name"></strong><span id="file-size"></span></div>
+        <div class="file-meta">
+          <strong id="file-name"></strong>
+          <span id="file-size"></span>
+        </div>
         <audio id="preview" controls></audio>
         <button id="clear-file" class="text-button" type="button">Remove file</button>
       </div>
-      <div class="engine-notice"><span class="notice-dot"></span><p><strong>Separation engine being integrated</strong><br>This preview build can select and play your file. It does not yet claim to separate stems.</p></div>
-      <button class="primary" type="button" disabled>Separation engine not yet available</button>
+
+      <div class="engine-notice">
+        <span class="notice-dot" aria-hidden="true"></span>
+        <p>
+          <strong>Engine status</strong><br>
+          <span id="engine-notice">The separation engine is not integrated yet.</span>
+        </p>
+      </div>
+
+      <p id="app-status" class="app-status" role="status" aria-live="polite">Choose one audio file to begin.</p>
+      <p class="output-summary">The app produces exactly two files: <strong data-output-labels>Vocals + Instrumental</strong>.</p>
+      <button id="separate-button" class="primary" type="button" disabled>Separation engine not available</button>
     </section>
-    <footer><span>StemLab · Browser-first audio tools</span><span>No audio upload · No account required</span></footer>
+
+    <footer>
+      <span data-product-name>Audio Split</span>
+      <span>No source-audio upload · No account required</span>
+    </footer>
   </main>
 </body>
 </html>

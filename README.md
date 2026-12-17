@@ -26,6 +26,7 @@ A single-purpose, browser-first application that will separate one audio file in
 ## Reusable app foundation
 
 - [App foundation contract](docs/APP_FOUNDATION.md) — brand configuration, shared shell, file boundaries, execution adapter and replication rules.
+- [Engine and user-problem audit](docs/ENGINE_AUDIT.md) — candidate implementations, model licensing blockers, Android/browser evidence and community complaints.
 - [`app.config.json`](app.config.json) — Audio Split's current product identity, brand tokens, single function, input/output contract and platform target.
 
 The foundation is intended to be replicated into independent single-purpose applications. It is not a plan to put multiple unrelated tools inside Audio Split. A separate foundation repository is deliberately deferred until this implementation proves reusable.
@@ -46,6 +47,6 @@ The app can select, validate and preview a local audio file. The engine is not i
 
 ## Upstream investigation
 
-The existing notes on `joverval/sdemux` remain a warning against copying an application whose deployed source may call a remote API. The repository also contains browser-side ONNX work that requires separate inspection.
+The current `joverval/sdemux` README describes fully client-side ONNX Runtime Web inference. An earlier remote-API warning in this project's notes is not verified against the current upstream source and is superseded by the source inspection task in the [engine audit](docs/ENGINE_AUDIT.md).
 
-Further engine candidates and licence findings will be recorded in a dedicated audit before adoption.
+No candidate engine has been adopted. Model weights, dataset rights and redistribution terms remain separate from application-code licences.

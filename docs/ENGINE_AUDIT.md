@@ -227,3 +227,17 @@ Further source inspection found:
 4. Keep Murem's streaming MDX code as the fallback architecture reference if browser memory is unacceptable. Do not copy the Murem app wholesale or start a native rewrite without a measured reason.
 5. Before redistribution, verify and retain the exact model-level licence and attribution text, provenance, SHA-256 and third-party notices.
 6. No engine is adopted, no application code is changed, and PR #1 remains a draft. The next engineering task is a minimal, isolated browser integration spike with the 3_9662 model, followed by Android Chrome memory and output tests. This is not a production release decision.
+
+## Spike execution handoff — 2026-12-17
+
+An isolated harness has now been committed on `spike/browser-mdx-9662` and proposed in draft PR #2:
+https://github.com/Francois-EF-WebOps/browser-audio-separator/pull/2
+
+Files:
+- `engine-spike.html`
+- `src/engine-spike/main.js`
+- `docs/ENGINE_SPIKE.md`
+
+The harness pins the model URL, exact byte size and SHA-256, checks the model before priming the browser cache, constructs the library's exported MDXSeparator with the documented 3_9662 parameters, and expects two outputs. It is isolated from the release UI.
+
+Current state: source files read back successfully through GitHub. No browser execution has been performed. Desktop and Android qualification remain open. PR #2 is draft and targets the existing foundation branch; it is not merged. PR #1 remains the foundation-to-main proposal. No application engine has been enabled.

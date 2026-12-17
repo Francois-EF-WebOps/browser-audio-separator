@@ -156,3 +156,74 @@ A candidate is not selected solely because its code is open source, it has high 
 - Separation engine: not integrated.
 - Model rights: unresolved.
 - Android runtime testing: not performed.
+
+## Audit addendum — browser library and Android execution path (2026-12-17)
+
+### F. incidentist/web-audio-separation — direct browser integration candidate
+
+Repository: https://github.com/incidentist/web-audio-separation
+Package: `web-audio-separation` 0.3.0
+Source licence: MIT (repository LICENSE and package metadata).
+
+Observed from source:
+- TypeScript library; ONNX Runtime Web is a peer dependency (>=1.29.0).
+- MDX inference with WebGPU preferred and WASM fallback.
+- STFT/ISTFT implemented using a PFFFT WebAssembly build.
+- Two complementary stems are generated: configured primary stem plus residual/secondary stem.
+- Model downloads are cached in Cache Storage; cache failure falls back to network.
+- ONNX Runtime WASM assets are loaded from jsDelivr at runtime; the default model URLs are hosted on Hugging Face.
+- Threaded WASM requires COOP/COEP cross-origin isolation headers; without them it falls back to single-threaded WASM.
+- The README describes a no-server browser workflow and a plain TypeScript demo.
+
+Important mobile-memory finding:
+- AudioUtils decodes the entire input through OfflineAudioContext into Float32Array channel buffers.
+- MDXSeparator then creates normalized full-track arrays, a padded full-track mixture and full-track overlap-add result buffers before writing output blobs.
+- This is not a bounded-memory streaming pipeline. Memory use increases with track duration and includes multiple simultaneous representations of the audio.
+- The repository's Playwright integration tests target Desktop Chromium. The test suite uses a real audio fixture, creates two WAV outputs, and can compare spectrograms and reference stems, but it does not establish Android Chrome performance or low-memory stability.
+- No test was executed by this audit; these are source-level findings.
+
+Current built-in model registry:
+- `UVR_MDXNET_KARA_2`: approximately 52.8 MB; instrumental primary stem but karaoke mode keeps backing vocals, so not the best default for removing all vocals.
+- `UVR-MDX-NET-Voc_FT`: approximately 66.8 MB; all-vocals removal.
+- `Kim_Vocal_2`: approximately 66.8 MB; all-vocals removal.
+- `UVR_MDXNET_Main`: approximately 66.8 MB; all-vocals removal.
+- `UVR-MDX-NET-Inst_HQ_3`: approximately 66.8 MB; instrumental primary stem.
+
+The smaller `UVR_MDXNET_3_9662` model is not in this library's built-in registry. Murem's model catalogue documents it at 29,704,436 bytes, with SHA-256 `e02220e80d8253f4c2209f8924298b2b686bbdf2868b788ff5500fb9bd94aadc`, n_fft 6144, dim_f 2048, dim_t 256, hop 1024, compensate 1.035, primary stem Vocals, segment size 256 and overlap 0.25. The browser library exports MDXSeparator and accepts model parameters, so adding a model definition appears technically plausible, but compatibility with this specific model has not been tested.
+
+Model licensing evidence:
+- Hugging Face repository `notabilia/uvr5-models` identifies itself as a backup/redistribution mirror of selected UVR and Demucs ONNX models, states MIT redistribution terms, and says each model has an accompanying per-model `.LICENSE` file. Its listing includes `UVR_MDXNET_3_9662.LICENSE` and the 29.7 MB model.
+- Hugging Face repository `Blane187/all_public_uvr_models` labels Voc_FT and Kim_Vocal_2 model files MIT. A separate mirror, `aaatmy/uvr-mdx-net-onnx`, documents provenance for Voc_FT and Kim_Vocal_2 and distinguishes author permission for Kim_Vocal_2.
+- These are useful licence leads, not yet a complete chain-of-title review. Before commercial redistribution, preserve and inspect the exact per-model licence/NOTICE, verify the original model provenance and attribution, and pin the exact model file by SHA-256. Do not infer model rights from the library's MIT licence.
+
+### G. Murem — native Android streaming reference
+
+Repository: https://github.com/Ignema/youtube-music-remover
+
+Further source inspection found:
+- Murem's `models.json` pins model URLs, byte sizes, SHA-256 hashes and MDX parameters.
+- Its `UVR_MDXNET_3_9662.onnx` entry is 29.7 MB and is marked as a vocal-primary model.
+- Its native Kotlin MDX implementation streams audio in chunks and emits completed output ranges, keeping working buffers bounded by chunk size rather than full track duration.
+- Murem's Android capability guard requires a 64-bit device and checks total and available memory; the source documents approximately 1.0–1.2 GB native memory per segment and a 1.5 GB available-memory guard. These are Murem's implementation safeguards, not universal model requirements.
+- Murem application source is MIT. Model rights remain separate; its catalogue's explicit `license_notice` flag is set for Kim Vocal 2, not for 3_9662. That flag is app behaviour, not independent proof of legal rights.
+
+### Comparative assessment
+
+| Criterion | web-audio-separation | Murem native MDX |
+| --- | --- | --- |
+| Fits current browser shell | Strong | Weak; Kotlin/native integration |
+| On-device inference | Yes, browser ONNX | Yes, Android ONNX |
+| Model download/cache | Cache Storage | Native model manager |
+| Bounded memory by track duration | No, current source uses full-track buffers | Yes, chunked streaming |
+| Browser/Android test evidence | Desktop Chromium tests; no Android evidence found | Android implementation and tests; still requires target-device validation |
+| Smaller 3_9662 model | Not in built-in registry; custom MDX config appears possible but untested | Built in and catalogued |
+| Model redistribution rights | MIT declarations found in mirrors; provenance and exact per-model notice still require review | Same model lead; still requires exact per-model notice/provenance review |
+
+### Audit decision
+
+1. Keep `web-audio-separation` as the **first browser integration spike**, not as a production engine selection.
+2. For that spike, test whether its MDX implementation can run `UVR_MDXNET_3_9662` from an explicit pinned model definition. This is a candidate route to a smaller download; compatibility is unproven.
+3. Treat full-track memory allocation as a release blocker until measured on Android Chrome with representative audio durations. If it fails the 8 GB baseline target, do not paper over it with UI restrictions; move to a bounded-memory implementation strategy.
+4. Keep Murem's streaming MDX code as the fallback architecture reference if browser memory is unacceptable. Do not copy the Murem app wholesale or start a native rewrite without a measured reason.
+5. Before redistribution, verify and retain the exact model-level licence and attribution text, provenance, SHA-256 and third-party notices.
+6. No engine is adopted, no application code is changed, and PR #1 remains a draft. The next engineering task is a minimal, isolated browser integration spike with the 3_9662 model, followed by Android Chrome memory and output tests. This is not a production release decision.
